@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Settings & alerts{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <h1 class="h3 fw-bold mb-0">Settings &amp; alerts</h1>
+  <a href="{{ user.get_absolute_url }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-eye"></i> View public profile</a>
+</div>
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h2 class="h5 fw-bold mb-3">Account</h2>
+          {% include "partials/form_fields.html" with form=user_form %}
+          <hr>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-key"></i> Change password</a>
+            <a href="{% url 'accounts:delete' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete account</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h2 class="h5 fw-bold mb-3">Profile &amp; notifications</h2>
+          {% include "partials/form_fields.html" with form=form %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button type="submit" class="btn btn-primary px-4">Save changes</button>
+    <a href="{{ user.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

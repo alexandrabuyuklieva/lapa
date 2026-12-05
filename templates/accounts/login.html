@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+  {% url 'accounts:register' as register_url %}
+  {% include "partials/auth_card.html" with heading="Welcome back" subheading="Log in to manage your reports and alerts." button_label="Log in" footer_text="New to Lapa?" footer_url=register_url footer_link="Create an account" %}
+{% endblock %}

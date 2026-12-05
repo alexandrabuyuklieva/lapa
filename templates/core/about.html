@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<div class="text-center mb-5">
+  <h1 class="fw-bold">How Lapa works</h1>
+  <p class="lead text-body-secondary">From the first alert to a happy reunion – in five simple steps.</p>
+</div>
+<div class="row g-4">
+  <div class="col-md-6 col-lg-4"><div class="step-card h-100"><i class="bi bi-megaphone"></i><h2 class="h5 fw-bold">1. Report</h2><p>Create a report with photos, a description, distinctive features and the last known location picked on a map.</p></div></div>
+  <div class="col-md-6 col-lg-4"><div class="step-card h-100"><i class="bi bi-envelope-paper-heart"></i><h2 class="h5 fw-bold">2. Instant alerts</h2><p>Everyone subscribed to the city gets an e-mail right away, so neighbours can start looking.</p></div></div>
+  <div class="col-md-6 col-lg-4"><div class="step-card h-100"><i class="bi bi-eye"></i><h2 class="h5 fw-bold">3. Log sightings</h2><p>Spotted the pet? Add a sighting with a map pin, photo and short note. The owner is notified immediately.</p></div></div>
+  <div class="col-md-6 col-lg-4"><div class="step-card h-100"><i class="bi bi-signpost-split"></i><h2 class="h5 fw-bold">4. Follow the trail</h2><p>All sightings appear on the report map in order, narrowing down the search area.</p></div></div>
+  <div class="col-md-6 col-lg-4"><div class="step-card h-100"><i class="bi bi-printer"></i><h2 class="h5 fw-bold">5. Print a poster</h2><p>Generate a ready-to-print PDF poster with a QR code linking to the live report.</p></div></div>
+  <div class="col-md-6 col-lg-4"><div class="step-card h-100"><i class="bi bi-house-heart"></i><h2 class="h5 fw-bold">Shelters help</h2><p>Shelter staff verify reports and mark animals brought to their shelter, so owners know where to go.</p></div></div>
+</div>
+<div class="text-center mt-5">
+  {% if user.is_authenticated %}
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-lg">Set up my city alerts</a>
+  {% else %}
+    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Create a free account</a>
+  {% endif %}
+</div>
+{% endblock %}

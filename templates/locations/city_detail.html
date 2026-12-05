@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load lapa_tags %}
+{% block title %}{{ city.name }}{% endblock %}
+{% block extra_head %}{% include "partials/map_assets.html" %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'locations:city_list' %}">Cities</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ city.name }}</li>
+</ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="fw-bold mb-0">{{ city.name }}</h1>
+  <div class="d-flex gap-2 align-items-center">
+    <span class="badge text-bg-light border">{{ city.subscriber_count }} subscriber{{ city.subscriber_count|pluralize }}</span>
+    {% if user.is_authenticated %}
+      {% if is_subscribed %}
+        <span class="badge text-bg-success"><i class="bi bi-bell-fill"></i> You get alerts here</span>
+      {% else %}
+        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-bell"></i> Get alerts</a>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% with map_id="city-map" %}
+<div id="{{ map_id }}" class="lapa-map mb-4" data-lat="{{ city.latitude|stringformat:'f' }}" data-lng="{{ city.longitude|stringformat:'f' }}" data-zoom="{{ city.default_zoom }}" data-markers="city-markers"></div>
+{% endwith %}
+{{ map_markers|json_script:"city-markers" }}
+
+<div class="row g-4">
+  <div class="col-lg-9">
+    <h2 class="h4 fw-bold mb-3">Active reports ({{ reports|length }})</h2>
+    <div class="row g-4">
+      {% for report in reports %}
+        <div class="col-sm-6 col-xl-4">{% report_card report %}</div>
+      {% empty %}
+        <div class="col-12">{% include "partials/empty_state.html" with title="No active reports in this city" icon="bi-emoji-smile" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <aside class="col-lg-3">
+    <h2 class="h5 fw-bold mb-3">Shelters</h2>
+    <ul class="list-group">
+      {% for shelter in shelters %}
+        <li class="list-group-item"><div class="fw-semibold">{{ shelter.name }}</div><div class="small text-body-secondary">{{ shelter.address }} · {{ shelter.phone }}</div></li>
+      {% empty %}
+        <li class="list-group-item text-body-secondary small">No shelters registered yet.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

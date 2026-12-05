@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load lapa_tags %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="fw-bold mb-0">Lost &amp; found reports</h1>
+    <p class="text-body-secondary mb-0">{{ paginator.count|default:0 }} active report{{ paginator.count|pluralize }}</p>
+  </div>
+</div>
+
+<form method="get" class="card card-body shadow-sm border-0 mb-4 filter-form">
+  <div class="row g-2 align-items-end">
+    {% for field in filter_form %}
+      <div class="col-6 col-md-4 col-xl">
+        <label class="form-label small fw-semibold mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <div class="col-12 col-xl-auto d-flex gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+      <a href="{% url 'reports:list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for report in reports %}
+    <div class="col-sm-6 col-lg-4 col-xl-3">{% report_card report %}</div>
+  {% empty %}
+    <div class="col-12">{% include "partials/empty_state.html" with title="No reports match your filters" text="Try a different city or species." %}</div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,3 @@
+<span class="badge {{ kind_class }}">{{ report.get_kind_display }}</span>
+{% if not report.is_active %}<span class="badge {{ status_class }}">{{ report.get_status_display }}</span>{% endif %}
+{% if report.is_verified %}<span class="badge text-bg-light border" title="Verified by a shelter"><i class="bi bi-patch-check-fill text-success"></i> Verified</span>{% endif %}

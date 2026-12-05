@@ -1,0 +1,5 @@
+<div class="empty-state text-center py-5">
+  <i class="bi {{ icon|default:'bi-search-heart' }} display-4 text-primary"></i>
+  <p class="lead mt-3 mb-1">{{ title|default:"Nothing here yet" }}</p>
+  {% if text %}<p class="text-body-secondary">{{ text }}</p>{% endif %}
+</div>

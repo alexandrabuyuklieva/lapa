@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+  {% url 'accounts:login' as login_url %}
+  {% include "partials/auth_card.html" with heading="Join Lapa" subheading="Report lost or found pets, get alerts for your city and help neighbours." button_label="Create account" footer_text="Already have an account?" footer_url=login_url footer_link="Log in" %}
+{% endblock %}

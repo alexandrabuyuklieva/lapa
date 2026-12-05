@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold text-danger"><i class="bi bi-exclamation-triangle"></i> Delete your account?</h1>
+        <p>This will permanently delete <strong>{{ object.username }}</strong> together with
+          <strong>{{ object.reports.count }}</strong> report(s) and <strong>{{ object.sightings.count }}</strong> sighting(s).
+          This action cannot be undone.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Yes, delete my account</button>
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

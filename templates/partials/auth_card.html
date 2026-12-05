@@ -1,0 +1,17 @@
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6 col-xl-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">{{ heading }}</h1>
+        {% if subheading %}<p class="text-body-secondary mb-4">{{ subheading }}</p>{% endif %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button type="submit" class="btn btn-{{ button_style|default:'primary' }} w-100 py-2">{{ button_label }}</button>
+        </form>
+        {% if footer_text %}<p class="text-center small mt-4 mb-0">{{ footer_text }} <a href="{{ footer_url }}">{{ footer_link }}</a></p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>

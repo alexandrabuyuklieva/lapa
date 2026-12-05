@@ -1,0 +1,8 @@
+{% load lapa_tags %}
+{% with profile=person.profile %}
+  {% if profile.avatar %}
+    <img src="{{ profile.avatar.url }}" alt="{{ person.username }}" class="avatar avatar-{{ size|default:'md' }}">
+  {% else %}
+    <span class="avatar avatar-{{ size|default:'md' }} avatar-initials">{{ person|initials }}</span>
+  {% endif %}
+{% endwith %}

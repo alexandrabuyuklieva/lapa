@@ -1,0 +1,34 @@
+{% now "Y" as current_year %}
+<footer class="site-footer mt-auto pt-5 pb-4">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <h5 class="fw-bold"><i class="bi bi-heart-fill text-primary"></i> {{ SITE_NAME }}</h5>
+        <p class="text-body-secondary mb-0">{{ SITE_TAGLINE }}. Report, share and follow the trail – together we bring them home.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h6 class="text-uppercase small fw-bold">Explore</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'reports:list' %}">All reports</a></li>
+          <li><a href="{% url 'reports:list' %}?kind=lost">Lost pets</a></li>
+          <li><a href="{% url 'reports:list' %}?kind=found">Found pets</a></li>
+          <li><a href="{% url 'locations:city_list' %}">Cities</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <h6 class="text-uppercase small fw-bold">Lapa</h6>
+        <ul class="list-unstyled">
+          <li><a href="{% url 'core:about' %}">How it works</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{{ user.get_absolute_url }}">My profile</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:register' %}">Create an account</a></li>
+            <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <p class="small text-body-secondary mb-0">&copy; {{ current_year }} {{ SITE_NAME }}. Made with <i class="bi bi-heart-fill text-primary"></i> for pets and their people.</p>
+  </div>
+</footer>

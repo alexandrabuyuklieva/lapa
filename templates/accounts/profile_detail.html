@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load lapa_tags humanize %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+{% with profile=profile_user.profile %}
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body d-flex flex-column flex-md-row align-items-md-center gap-4 p-4">
+    {% include "partials/avatar.html" with person=profile_user size="lg" %}
+    <div class="flex-grow-1">
+      <h1 class="h3 fw-bold mb-1">{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+      <p class="text-body-secondary mb-2">@{{ profile_user.username }} · member since {{ profile_user.date_joined|date:"F Y" }}
+        {% if profile.home_city %} · <i class="bi bi-geo-alt"></i> <a href="{{ profile.home_city.get_absolute_url }}">{{ profile.home_city }}</a>{% endif %}</p>
+      {% if profile.bio %}<p class="mb-2">{{ profile.bio|linebreaksbr }}</p>{% endif %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if profile_user.is_shelter_staff %}<span class="badge text-bg-success"><i class="bi bi-house-heart"></i> Shelter staff</span>{% endif %}
+        {% if profile_user.is_moderator %}<span class="badge text-bg-dark"><i class="bi bi-shield-check"></i> Moderator</span>{% endif %}
+        <span class="badge text-bg-light border">{{ reports|length }} report{{ reports|length|pluralize }}</span>
+        <span class="badge text-bg-light border">{{ sightings|length }} sighting{{ sightings|length|pluralize }}</span>
+      </div>
+    </div>
+    {% if is_own_profile %}
+      <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit profile</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if is_own_profile %}
+  <div class="alert alert-light border mb-4">
+    <i class="bi bi-bell"></i> You get alerts for:
+    {% for city in subscribed_cities %}<a href="{{ city.get_absolute_url }}" class="badge text-bg-primary text-decoration-none">{{ city }}</a>{% empty %}<em>no cities yet</em> – <a href="{% url 'accounts:profile_edit' %}">choose some</a>.{% endfor %}
+  </div>
+{% endif %}
+
+<h2 class="h4 fw-bold mb-3">Reports</h2>
+<div class="row g-4 mb-5">
+  {% for report in reports %}
+    <div class="col-sm-6 col-lg-4">{% report_card report show_owner=False %}</div>
+  {% empty %}
+    <div class="col-12">{% include "partials/empty_state.html" with title="No reports yet" icon="bi-clipboard-heart" %}</div>
+  {% endfor %}
+</div>
+
+<h2 class="h4 fw-bold mb-3">Recent sightings</h2>
+<ul class="list-group mb-4">
+  {% for sighting in sightings %}
+    <li class="list-group-item d-flex justify-content-between">
+      <a href="{{ sighting.get_absolute_url }}">{{ sighting.report.title }}</a>
+      <span class="text-body-secondary small">{{ sighting.seen_at|naturaltime }}</span>
+    </li>
+  {% empty %}
+    <li class="list-group-item text-body-secondary">No sightings logged yet.</li>
+  {% endfor %}
+</ul>
+{% endwith %}
+{% endblock %}

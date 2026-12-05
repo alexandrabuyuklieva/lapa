@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load lapa_tags humanize %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block meta_description %}{{ report.get_kind_display }} {{ report.species }} in {{ report.city }}: {{ report.description|truncatewords:25 }}{% endblock %}
+{% block extra_head %}{% include "partials/map_assets.html" %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'reports:list' %}">Reports</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'reports:list' %}?city={{ report.city.slug }}">{{ report.city }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ report.title }}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="mb-2">{% report_badges report %}</div>
+    <h1 class="fw-bold">{{ report.title }}</h1>
+    <p class="text-body-secondary">
+      {{ report.species }}{% if report.breed %} · {{ report.breed }}{% endif %} · {{ report.color }} · {{ report.get_sex_display }} · {{ report.get_size_display }}
+    </p>
+
+    {% with photos=report.photos.all %}
+      {% if photos %}
+        <div class="photo-gallery mb-4">
+          {% for photo in photos %}
+            <a href="{{ photo.image.url }}" target="_blank" rel="noopener"><img src="{{ photo.image.url }}" alt="{{ photo.caption|default:report.title }}"></a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="placeholder-img placeholder-lg rounded-3 mb-4"><i class="bi {{ report.species.icon }}"></i></div>
+      {% endif %}
+    {% endwith %}
+
+    <h2 class="h5 fw-bold">Description</h2>
+    <p>{{ report.description|linebreaksbr }}</p>
+
+    {% if report.features.all or report.features_details %}
+      <h2 class="h5 fw-bold">Distinctive features</h2>
+      <p>
+        {% for feature in report.features.all %}<span class="badge rounded-pill text-bg-light border me-1">{{ feature }}</span>{% endfor %}
+      </p>
+      {% if report.features_details %}<p>{{ report.features_details }}</p>{% endif %}
+    {% endif %}
+
+    {% if report.reunion_story %}
+      <div class="alert alert-success"><h2 class="h5 fw-bold">Happy ending ❤️</h2>{{ report.reunion_story|linebreaksbr }}</div>
+    {% endif %}
+  </div>
+
+  <aside class="col-lg-5">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-5">Last seen</dt><dd class="col-7">{{ report.last_seen_at|date:"d M Y, H:i" }}<br><span class="text-body-secondary">{{ report.last_seen_at|naturaltime }} ({{ report.last_seen_at|days_missing }} day{{ report.last_seen_at|days_missing|pluralize }})</span></dd>
+          <dt class="col-5">Where</dt><dd class="col-7">{{ report.address_hint|default:"See the map" }}, {{ report.city }}</dd>
+          <dt class="col-5">Reported by</dt><dd class="col-7"><a href="{{ report.owner.get_absolute_url }}">{{ report.owner.username }}</a></dd>
+          {% if report.contact_phone %}<dt class="col-5">Contact</dt><dd class="col-7"><a href="tel:{{ report.contact_phone }}">{{ report.contact_phone }}</a></dd>{% endif %}
+          {% if report.is_verified %}<dt class="col-5">Verified by</dt><dd class="col-7">{{ report.verified_by.username|default:"a shelter" }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <div id="report-map" class="lapa-map lapa-map-sm mb-4" data-lat="{{ report.latitude|stringformat:'f' }}" data-lng="{{ report.longitude|stringformat:'f' }}" data-zoom="14" data-markers="report-markers" data-trail="true"></div>
+    {{ map_markers|json_script:"report-markers" }}
+
+    {% if intakes %}
+      <div class="alert alert-info">
+        <i class="bi bi-house-heart"></i> This animal is at
+        {% for intake in intakes %}<strong>{{ intake.shelter.name }}</strong> ({{ intake.shelter.phone }}){% if not forloop.last %}, {% endif %}{% endfor %}.
+      </div>
+    {% endif %}
+
+    <h2 class="h5 fw-bold">Sightings ({{ sightings|length }})</h2>
+    <ol class="list-group list-group-numbered">
+      {% for sighting in sightings %}
+        <li class="list-group-item" id="sighting-{{ sighting.pk }}">
+          <div class="fw-semibold d-inline">{{ sighting.seen_at|date:"d M, H:i" }}</div>
+          <span class="small text-body-secondary">by {{ sighting.reporter.username }}</span>
+          <div class="small">{{ sighting.note }}</div>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-body-secondary small">No sightings yet. Have you seen this pet?</li>
+      {% endfor %}
+    </ol>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load lapa_tags humanize %}
+{% block title %}Lost &amp; found pets{% endblock %}
+{% block hero %}
+<section class="hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge rounded-pill text-bg-light border mb-3"><i class="bi bi-heart-fill text-primary"></i> Community-powered</span>
+        <h1 class="display-5 fw-bold lh-sm">Every lost pet deserves a <span class="text-primary">way home</span>.</h1>
+        <p class="lead text-body-secondary my-4">Report a lost or found animal in minutes. Your neighbours get an instant alert, sightings appear on a live map and the trail leads you to your friend.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'reports:list' %}?kind=lost" class="btn btn-primary btn-lg px-4"><i class="bi bi-search-heart"></i> Browse lost pets</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-dark btn-lg px-4"><i class="bi bi-bell"></i> My alerts</a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-outline-dark btn-lg px-4">Join the community</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="row g-3 text-center">
+          <div class="col-4"><div class="stat-tile"><div class="stat-value">{{ stats.active|intcomma }}</div><div class="stat-label">active reports</div></div></div>
+          <div class="col-4"><div class="stat-tile"><div class="stat-value text-success">{{ stats.reunited|intcomma }}</div><div class="stat-label">reunited</div></div></div>
+          <div class="col-4"><div class="stat-tile"><div class="stat-value">{{ stats.total|intcomma }}</div><div class="stat-label">all time</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 class="h3 fw-bold mb-0">Recently lost</h2>
+    <a href="{% url 'reports:list' %}?kind=lost">See all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-4">
+    {% for report in latest_lost %}
+      <div class="col-sm-6 col-lg-4">{% report_card report %}</div>
+    {% empty %}
+      <div class="col-12">{% include "partials/empty_state.html" with title="No lost pets right now" text="Fingers crossed it stays that way!" icon="bi-emoji-smile" %}</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 class="h3 fw-bold mb-0">Found and waiting for their family</h2>
+    <a href="{% url 'reports:list' %}?kind=found">See all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-4">
+    {% for report in latest_found %}
+      <div class="col-sm-6 col-lg-4">{% report_card report %}</div>
+    {% empty %}
+      <div class="col-12">{% include "partials/empty_state.html" with title="No found pets reported" icon="bi-house-heart" %}</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2 class="h3 fw-bold mb-3">Cities</h2>
+  <div class="row g-3">
+    {% for city in top_cities %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{{ city.get_absolute_url }}" class="city-tile d-block text-center text-decoration-none p-3 rounded-3 border bg-white h-100">
+          <div class="fw-bold text-body">{{ city.name }}</div>
+          <div class="small text-body-secondary">{{ city.active_count }} active</div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
