@@ -89,3 +89,14 @@ body { background: var(--lapa-cream); }
 .site-footer { background: #fff; border-top: 1px solid rgba(0, 0, 0, .06); }
 .site-footer a { color: var(--lapa-ink); text-decoration: none; }
 .site-footer a:hover { color: var(--lapa-primary-dark); }
+
+.lapa-map-picker { height: 340px; cursor: crosshair; }
+.form-section { border: 0; border-radius: 1rem; }
+.form-section .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 1rem; }
+.form-section .section-title i { color: var(--lapa-primary); }
+
+.photo-tile { position: relative; border-radius: .75rem; overflow: hidden; background: #fff; }
+.photo-tile img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.photo-tile .photo-actions { position: absolute; top: .4rem; right: .4rem; }
+.sighting-thumb { width: 4rem; height: 4rem; object-fit: cover; border-radius: .5rem; }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--lapa-primary); --bs-nav-link-color: var(--lapa-primary-dark); }

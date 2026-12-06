@@ -10,7 +10,8 @@
         <h1 class="display-5 fw-bold lh-sm">Every lost pet deserves a <span class="text-primary">way home</span>.</h1>
         <p class="lead text-body-secondary my-4">Report a lost or found animal in minutes. Your neighbours get an instant alert, sightings appear on a live map and the trail leads you to your friend.</p>
         <div class="d-flex flex-wrap gap-2">
-          <a href="{% url 'reports:list' %}?kind=lost" class="btn btn-primary btn-lg px-4"><i class="bi bi-search-heart"></i> Browse lost pets</a>
+          <a href="{% url 'reports:create' %}" class="btn btn-primary btn-lg px-4"><i class="bi bi-megaphone"></i> Report a pet</a>
+          <a href="{% url 'reports:list' %}?kind=lost" class="btn btn-outline-primary btn-lg px-4"><i class="bi bi-search-heart"></i> Browse lost pets</a>
           {% if user.is_authenticated %}
             <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-dark btn-lg px-4"><i class="bi bi-bell"></i> My alerts</a>
           {% else %}

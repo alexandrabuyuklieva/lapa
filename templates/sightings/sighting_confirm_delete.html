@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Delete sighting{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold text-danger"><i class="bi bi-exclamation-triangle"></i> Delete this sighting?</h1>
+        <p>Sighting of <strong>{{ report.title }}</strong> on {{ sighting.seen_at|date:"d M Y, H:i" }}
+          by {{ sighting.reporter.username }}:</p>
+        <blockquote class="border-start border-3 ps-3 text-body-secondary">{{ sighting.note }}</blockquote>
+        <p>It will disappear from the trail map. This cannot be undone.</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Yes, delete it</button>
+            <a href="{{ sighting.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

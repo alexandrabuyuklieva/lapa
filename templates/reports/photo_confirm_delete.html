@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Delete photo{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card border-danger shadow-sm">
+      <img src="{{ photo.image.url }}" class="card-img-top" alt="{{ photo.caption|default:photo.report.title }}" style="max-height: 320px; object-fit: cover;">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold text-danger">Delete this photo?</h1>
+        <p>It will be removed from the report <strong>{{ photo.report.title }}</strong>.</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Delete photo</button>
+            <a href="{% url 'reports:photos' photo.report_id %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

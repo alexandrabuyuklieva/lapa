@@ -130,6 +130,8 @@ class PetReport(TimeStampedModel, LocationMixin):
     archived_at = models.DateTimeField(null=True, blank=True)
     reunion_story = models.TextField(max_length=2000, blank=True)
 
+    MAX_PHOTOS = 5
+
     objects = PetReportQuerySet.as_manager()
 
     class Meta(TimeStampedModel.Meta):
@@ -164,6 +166,20 @@ class PetReport(TimeStampedModel, LocationMixin):
     @property
     def is_active(self) -> bool:
         return self.status == self.Status.ACTIVE
+
+    def can_be_edited_by(self, user) -> bool:
+        return user.is_authenticated and (
+            user.pk == self.owner_id or user.has_perm("reports.change_petreport")
+        )
+
+    def can_be_deleted_by(self, user) -> bool:
+        return user.is_authenticated and (
+            user.pk == self.owner_id or user.has_perm("reports.delete_petreport")
+        )
+
+    @property
+    def can_add_photo(self) -> bool:
+        return self.photos.count() < self.MAX_PHOTOS
 
     @property
     def primary_photo(self):

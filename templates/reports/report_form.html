@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load lapa_tags %}
+{% block title %}{% if object %}Edit {{ object.title }}{% else %}Report a pet{% endif %}{% endblock %}
+{% block extra_head %}{% include "partials/map_assets.html" %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'reports:list' %}">Reports</a></li>
+  {% if object %}<li class="breadcrumb-item"><a href="{{ object.get_absolute_url }}">{{ object.title }}</a></li>{% endif %}
+  <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}New report{% endif %}</li>
+</ol></nav>
+
+<h1 class="h3 fw-bold mb-1">{% if object %}Edit report{% else %}Report a lost or found pet{% endif %}</h1>
+<p class="text-body-secondary mb-4">Fields marked with <span class="text-danger">*</span> are required. The more details, the better the chances.</p>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="card form-section shadow-sm mb-4"><div class="card-body">
+        <h2 class="section-title"><i class="bi bi-heart"></i> About the pet</h2>
+        {% include "partials/form_field.html" with field=form.kind %}
+        {% if form.status %}{% include "partials/form_field.html" with field=form.status %}{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.pet_name %}</div>
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.species %}</div>
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.breed %}</div>
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.color %}</div>
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.sex %}</div>
+          <div class="col-md-6">{% include "partials/form_field.html" with field=form.size %}</div>
+        </div>
+        {% include "partials/form_field.html" with field=form.description %}
+        {% include "partials/form_field.html" with field=form.features %}
+        {% include "partials/form_field.html" with field=form.features_details %}
+      </div></section>
+
+      <section class="card form-section shadow-sm"><div class="card-body">
+        <h2 class="section-title"><i class="bi bi-telephone"></i> Contact{% if form.photo %} &amp; photo{% endif %}</h2>
+        {% include "partials/form_field.html" with field=form.contact_phone %}
+        {% if form.photo %}{% include "partials/form_field.html" with field=form.photo %}{% endif %}
+      </div></section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="card form-section shadow-sm"><div class="card-body">
+        <h2 class="section-title"><i class="bi bi-geo-alt"></i> Where &amp; when</h2>
+        {% include "partials/form_field.html" with field=form.city %}
+        {% include "partials/form_field.html" with field=form.address_hint %}
+        {% include "partials/form_field.html" with field=form.last_seen_at %}
+        {% map_picker form center=object %}
+      </div></section>
+    </div>
+  </div>
+
+  <div class="mt-4 d-flex gap-2">
+    <button type="submit" class="btn btn-primary px-4">
+      {% if object %}<i class="bi bi-check-lg"></i> Save changes{% else %}<i class="bi bi-megaphone"></i> Publish report{% endif %}
+    </button>
+    <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'reports:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

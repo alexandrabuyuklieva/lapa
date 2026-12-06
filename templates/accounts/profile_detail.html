@@ -31,7 +31,10 @@
   </div>
 {% endif %}
 
-<h2 class="h4 fw-bold mb-3">Reports</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 fw-bold mb-0">Reports</h2>
+  {% if is_own_profile %}<a href="{% url 'reports:mine' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-sliders"></i> Manage my reports</a>{% endif %}
+</div>
 <div class="row g-4 mb-5">
   {% for report in reports %}
     <div class="col-sm-6 col-lg-4">{% report_card report show_owner=False %}</div>

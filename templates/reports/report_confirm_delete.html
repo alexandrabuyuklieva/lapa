@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ object.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold text-danger"><i class="bi bi-exclamation-triangle"></i> Delete this report?</h1>
+        <p>You are about to delete <strong>{{ object.title }}</strong> ({{ object.get_kind_display|lower }}, {{ object.city }})
+          together with its <strong>{{ object.photos.count }}</strong> photo(s) and
+          <strong>{{ object.sightings.count }}</strong> sighting(s). This cannot be undone.</p>
+        {% if object.is_active %}
+          <div class="alert alert-light border small"><i class="bi bi-lightbulb"></i>
+            Found your pet? <a href="{% url 'reports:reunited' object.pk %}">Mark the report as reunited</a> instead –
+            it keeps the history and gives hope to others.</div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Yes, delete it</button>
+            <a href="{{ object.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

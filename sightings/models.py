@@ -28,6 +28,17 @@ class Sighting(TimeStampedModel, LocationMixin):
     def get_absolute_url(self) -> str:
         return f"{self.report.get_absolute_url()}#sighting-{self.pk}"
 
+    def can_be_edited_by(self, user) -> bool:
+        return user.is_authenticated and (
+            user.pk == self.reporter_id or user.has_perm("sightings.change_sighting")
+        )
+
+    def can_be_deleted_by(self, user) -> bool:
+        return user.is_authenticated and (
+            user.pk in (self.reporter_id, self.report.owner_id)
+            or user.has_perm("sightings.delete_sighting")
+        )
+
     def as_marker(self) -> dict:
         return {
             "lat": float(self.latitude),

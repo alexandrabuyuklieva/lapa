@@ -1,6 +1,8 @@
 from django import template
 from django.utils import timezone
 
+from locations.models import City
+
 register = template.Library()
 
 STATUS_BADGES = {
@@ -64,3 +66,37 @@ def days_missing(value) -> int:
 @register.filter
 def field_type(bound_field) -> str:
     return bound_field.field.widget.__class__.__name__
+
+
+@register.filter
+def can_edit(obj, user) -> bool:
+    check = getattr(obj, "can_be_edited_by", None)
+    return bool(check and check(user))
+
+
+@register.filter
+def can_delete(obj, user) -> bool:
+    check = getattr(obj, "can_be_deleted_by", None)
+    return bool(check and check(user))
+
+
+@register.inclusion_tag("partials/map_picker.html")
+def map_picker(form, center=None, zoom: int = 14, city_field: str = "city"):
+    city_centers = {}
+    if city_field in form.fields:
+        city_centers = {
+            str(city.pk): [float(city.latitude), float(city.longitude), city.default_zoom]
+            for city in City.objects.all()
+        }
+    lat, lng = getattr(center, "coordinates", None) or (None, None)
+    picker_id = f"{form.prefix or 'form'}-map-picker"
+    return {
+        "form": form,
+        "lat": lat,
+        "lng": lng,
+        "zoom": zoom,
+        "city_input_id": form[city_field].id_for_label if city_field in form.fields else "",
+        "city_centers": city_centers,
+        "picker_id": picker_id,
+        "cities_script_id": f"{picker_id}-cities",
+    }

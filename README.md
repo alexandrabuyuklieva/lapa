@@ -4,8 +4,8 @@ Lapa helps lost pets get back home faster by connecting owners with the people
 around them: report a lost or found pet, alert the neighbourhood, log sightings
 on a map, follow the trail and celebrate the reunion.
 
-> **Status:** in active development (day 1 of 4 – foundation, models, accounts,
-> browsing). See the [roadmap](#roadmap).
+> **Status:** in active development (day 2 of 4 – full CRUD for reports, photos
+> and sightings, map picker). See the [roadmap](#roadmap).
 
 ---
 
@@ -13,9 +13,10 @@ on a map, follow the trail and celebrate the reunion.
 
 | Area | What it does |
 |------|--------------|
-| Reports | Lost / found reports with photos, distinctive features and a map pin |
+| Reports | Lost / found reports with up to 5 photos, distinctive features and a map pin picked on a map; edit, delete (with confirmation), "Mark as reunited" |
+| My reports | Personal dashboard with status tabs and quick actions |
 | Alerts | E-mail to everyone subscribed to the report's city *(day 3)* |
-| Sightings | Map pin + photo + note; the owner is notified *(day 2–3)* |
+| Sightings | "I've seen this pet": map pin + photo + note; editable by the author, removable by the author or the report owner; owner e-mail *(day 3)* |
 | Trail | Sightings drawn on the report map in chronological order |
 | Posters | One-click printable PDF with a QR code *(day 3)* |
 | Shelters | Staff verify reports and register intakes *(day 3)* |
@@ -51,6 +52,17 @@ on a map, follow the trail and celebrate the reunion.
 - `PetReport` ↔ `DistinctiveFeature` – many-to-many
 - `Profile.subscribed_cities` ↔ `City` – many-to-many
 - `Shelter.staff` ↔ `User` – many-to-many
+
+### Who can do what
+
+| Action | Anonymous | Logged-in user | Report owner | Moderator |
+|--------|:---------:|:--------------:|:------------:|:---------:|
+| Browse reports, cities, profiles | ✅ | ✅ | ✅ | ✅ |
+| Create a report / add a sighting | – | ✅ | ✅ | ✅ |
+| Edit report, manage photos, mark reunited | – | – | ✅ | ✅ |
+| Delete report | – | – | ✅ | ✅ |
+| Edit a sighting | – | own only | own only | ✅ |
+| Delete a sighting | – | own only | ✅ (on own report) | ✅ |
 
 ### Roles
 
@@ -123,6 +135,9 @@ python manage.py test
 - [x] **Day 1** – project setup, settings via env vars, 6 apps, all models,
       admin, groups & permissions, registration/login/logout, profiles,
       report & city browsing with filters, maps, base templates, first tests
-- [ ] **Day 2** – full CRUD for reports, photos and sightings; map picker; more forms & tags
+- [x] **Day 2** – full CRUD for reports, photos and sightings with owner/moderator
+      permissions and delete confirmations; Leaflet map picker; "My reports"
+      dashboard; reunited flow; new forms (disabled/read-only fields) and template
+      tags; 31 tests
 - [ ] **Day 3** – Celery alerts, digest & auto-archive; PDF posters; shelters; success stories; REST API
 - [ ] **Day 4** – error pages, security review, full test suite, deployment, final docs

@@ -21,3 +21,12 @@ class SuccessMessageOnDeleteMixin:
         if self.success_message:
             messages.success(self.request, self.success_message)
         return response
+
+
+class OwnerOrPermissionRequiredMixin(OwnerRequiredMixin):
+    moderator_permission: str | None = None
+
+    def test_func(self) -> bool:
+        if self.moderator_permission and self.request.user.has_perm(self.moderator_permission):
+            return True
+        return super().test_func()

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load lapa_tags %}
+{% block title %}{% if object %}Edit sighting{% else %}I've seen {{ report.title }}{% endif %}{% endblock %}
+{% block extra_head %}{% include "partials/map_assets.html" %}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'reports:list' %}">Reports</a></li>
+  <li class="breadcrumb-item"><a href="{{ report.get_absolute_url }}">{{ report.title }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit sighting{% else %}New sighting{% endif %}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-4 order-lg-2">
+    <div class="card shadow-sm border-0">
+      {% with photo=report.primary_photo %}
+        {% if photo %}<img src="{{ photo.image.url }}" class="card-img-top" alt="Photo of {{ report.title }}" style="max-height: 240px; object-fit: cover;">{% endif %}
+      {% endwith %}
+      <div class="card-body">
+        <div class="mb-2">{% report_badges report %}</div>
+        <h2 class="h5 fw-bold mb-1">{{ report.title }}</h2>
+        <p class="small text-body-secondary mb-2">{{ report.species }} · {{ report.color }} · {{ report.city }}</p>
+        <p class="small mb-0">Last seen {{ report.last_seen_at|date:"d M Y, H:i" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8 order-lg-1">
+    <h1 class="h3 fw-bold mb-1">{% if object %}Edit your sighting{% else %}Where did you see {{ report.title }}?{% endif %}</h1>
+    <p class="text-body-secondary">The owner will see your sighting on the trail map. The map starts where the pet was last seen.</p>
+    <form method="post" enctype="multipart/form-data" novalidate class="card form-section shadow-sm">
+      <div class="card-body">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+        {% endif %}
+        {% map_picker form center=report zoom=15 %}
+        {% include "partials/form_field.html" with field=form.seen_at %}
+        {% include "partials/form_field.html" with field=form.note %}
+        {% include "partials/form_field.html" with field=form.photo %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4"><i class="bi bi-binoculars"></i> {% if object %}Save changes{% else %}Add sighting{% endif %}</button>
+          <a href="{{ report.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

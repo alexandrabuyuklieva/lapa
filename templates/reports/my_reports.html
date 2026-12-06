@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load lapa_tags %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 fw-bold mb-0">My reports</h1>
+  <a href="{% url 'reports:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New report</a>
+</div>
+
+<ul class="nav nav-pills mb-4">
+  <li class="nav-item"><a class="nav-link {% if not current_status %}active{% endif %}" href="{% url 'reports:mine' %}">All</a></li>
+  {% for value, label in status_choices %}
+    <li class="nav-item"><a class="nav-link {% if current_status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+
+<div class="list-group shadow-sm mb-4">
+  {% for report in reports %}
+    <div class="list-group-item d-flex flex-wrap align-items-center gap-3 py-3">
+      <div class="flex-grow-1">
+        <div class="mb-1">{% report_badges report %}</div>
+        <a href="{{ report.get_absolute_url }}" class="fw-bold text-reset">{{ report.title }}</a>
+        <div class="small text-body-secondary">{{ report.city }} · created {{ report.created_at|date:"d M Y" }} · {{ report.photos.all|length }} photo{{ report.photos.all|length|pluralize }}</div>
+      </div>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Actions for {{ report.title }}">
+        <a href="{% url 'reports:update' report.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+        <a href="{% url 'reports:photos' report.pk %}" class="btn btn-outline-secondary"><i class="bi bi-images"></i> Photos</a>
+        {% if report.is_active %}<a href="{% url 'reports:reunited' report.pk %}" class="btn btn-outline-success"><i class="bi bi-heart"></i> Reunited</a>{% endif %}
+        <a href="{% url 'reports:delete' report.pk %}" class="btn btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="list-group-item">{% include "partials/empty_state.html" with title="No reports here" text="When you report a lost or found pet, it will appear here." icon="bi-clipboard-heart" %}</div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Photos – {{ report.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'reports:list' %}">Reports</a></li>
+  <li class="breadcrumb-item"><a href="{{ report.get_absolute_url }}">{{ report.title }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Photos</li>
+</ol></nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 fw-bold mb-0">Photos of {{ report.title }}</h1>
+  <span class="badge text-bg-light border">{{ photos|length }} / {{ report.MAX_PHOTOS }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="row g-3">
+      {% for photo in photos %}
+        <div class="col-6 col-md-4">
+          <figure class="photo-tile shadow-sm mb-0">
+            <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:report.title }}">
+            <a href="{% url 'reports:photo_delete' photo.pk %}" class="btn btn-sm btn-light photo-actions" title="Delete photo" aria-label="Delete photo"><i class="bi bi-trash text-danger"></i></a>
+            {% if photo.caption %}<figcaption class="small p-2">{{ photo.caption }}</figcaption>{% endif %}
+          </figure>
+        </div>
+      {% empty %}
+        <div class="col-12">{% include "partials/empty_state.html" with title="No photos yet" text="Upload a clear, recent photo – it is the most important part of a report." icon="bi-camera" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card form-section shadow-sm"><div class="card-body">
+      <h2 class="section-title"><i class="bi bi-cloud-upload"></i> Upload a photo</h2>
+      {% if report.can_add_photo %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button type="submit" class="btn btn-primary w-100">Upload</button>
+        </form>
+      {% else %}
+        <p class="text-body-secondary small mb-0">This report already has the maximum of {{ report.MAX_PHOTOS }} photos. Delete one to upload another.</p>
+      {% endif %}
+    </div></div>
+    <a href="{{ report.get_absolute_url }}" class="btn btn-outline-secondary w-100 mt-3"><i class="bi bi-arrow-left"></i> Back to the report</a>
+  </div>
+</div>
+{% endblock %}

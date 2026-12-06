@@ -33,3 +33,23 @@ class DateTimeLocalInput(forms.DateTimeInput):
 
     def __init__(self, attrs=None):
         super().__init__(attrs=attrs, format="%Y-%m-%dT%H:%M")
+
+
+class CoordinateInput(forms.TextInput):
+    def __init__(self, attrs=None):
+        base = {"readonly": True, "placeholder": "Click on the map", "tabindex": "-1"}
+        super().__init__(attrs={**base, **(attrs or {})})
+
+
+class LocationPickerFormMixin:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("latitude", "longitude"):
+            if name in self.fields:
+                self.fields[name].widget = CoordinateInput(
+                    attrs={"class": "form-control form-control-sm bg-light"}
+                )
+                self.fields[name].help_text = ""
+                self.fields[name].error_messages["required"] = (
+                    "Please click on the map to mark the location."
+                )

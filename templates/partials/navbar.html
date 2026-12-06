@@ -15,6 +15,7 @@
         <li class="nav-item"><a class="nav-link {% active_nav '/how-it-works/' %}" href="{% url 'core:about' %}">How it works</a></li>
       </ul>
       <ul class="navbar-nav align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="btn btn-primary btn-sm px-3 my-2 my-lg-0" href="{% url 'reports:create' %}"><i class="bi bi-plus-lg"></i> Report a pet</a></li>
         {% if user.is_authenticated %}
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
@@ -24,6 +25,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="{{ user.get_absolute_url }}"><i class="bi bi-person me-2"></i>My profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'reports:mine' %}"><i class="bi bi-clipboard-heart me-2"></i>My reports</a></li>
               <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}"><i class="bi bi-gear me-2"></i>Settings &amp; alerts</a></li>
               {% if user.is_staff %}
                 <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock me-2"></i>Admin panel</a></li>
@@ -39,7 +41,7 @@
           </li>
         {% else %}
           <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Log in</a></li>
-          <li class="nav-item"><a class="btn btn-primary btn-sm px-3" href="{% url 'accounts:register' %}">Sign up</a></li>
+          <li class="nav-item"><a class="btn btn-outline-primary btn-sm px-3" href="{% url 'accounts:register' %}">Sign up</a></li>
         {% endif %}
       </ul>
     </div>
