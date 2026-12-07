@@ -59,6 +59,16 @@
   </div>
 </section>
 
+<section class="mb-5">
+  <div class="happy-banner d-flex flex-wrap justify-content-between align-items-center gap-3 p-4 rounded-4">
+    <div>
+      <h2 class="h4 fw-bold mb-1">{{ stats.reunited|intcomma }} happy ending{{ stats.reunited|pluralize }} so far ❤️</h2>
+      <p class="mb-0 text-body-secondary">Read how neighbours, shelters and a lot of luck brought them home.</p>
+    </div>
+    <a href="{% url 'stories:list' %}" class="btn btn-success px-4">Read the stories</a>
+  </div>
+</section>
+
 <section>
   <h2 class="h3 fw-bold mb-3">Cities</h2>
   <div class="row g-3">

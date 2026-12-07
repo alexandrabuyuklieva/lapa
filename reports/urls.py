@@ -12,6 +12,7 @@ urlpatterns = [
     path("<int:pk>/edit/", views.ReportUpdateView.as_view(), name="update"),
     path("<int:pk>/delete/", views.ReportDeleteView.as_view(), name="delete"),
     path("<int:pk>/reunited/", views.ReportReunitedView.as_view(), name="reunited"),
+    path("<int:pk>/poster.pdf", views.ReportPosterView.as_view(), name="poster"),
     path("<int:pk>/photos/", views.ReportPhotoManageView.as_view(), name="photos"),
     path("photos/<int:pk>/delete/", views.ReportPhotoDeleteView.as_view(), name="photo_delete"),
 ]

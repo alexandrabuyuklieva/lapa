@@ -14,6 +14,10 @@ urlpatterns = [
     path("cities/", include("locations.urls")),
     path("reports/", include("reports.urls")),
     path("sightings/", include("sightings.urls")),
+    path("shelters/", include("shelters.urls")),
+    path("stories/", include("stories.urls")),
+    path("api/", include("api.urls")),
+    path("api/auth/", include("rest_framework.urls")),
 ]
 
 if settings.DEBUG:

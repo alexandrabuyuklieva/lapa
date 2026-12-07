@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load lapa_tags humanize %}
+{% block title %}Shelter dashboard{% endblock %}
+{% block content %}
+<h1 class="fw-bold mb-1">Shelter dashboard</h1>
+<p class="text-body-secondary mb-4">
+  {% if shelters %}Your shelters: {% for shelter in shelters %}<a href="{{ shelter.get_absolute_url }}">{{ shelter.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+  {% else %}You are not assigned to a shelter, so reports from all cities are shown.{% endif %}
+</p>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h5 fw-bold mb-3">Waiting for verification ({{ unverified|length }})</h2>
+    <div class="list-group">
+      {% for report in unverified %}
+        <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div>
+            {% report_badges report %}
+            <a href="{{ report.get_absolute_url }}" class="fw-semibold ms-1">{{ report.title }}</a>
+            <div class="small text-body-secondary">{{ report.species }} · {{ report.city }} · {{ report.created_at|naturaltime }} by {{ report.owner.username }}</div>
+          </div>
+          <form method="post" action="{% url 'shelters:verify' report.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'shelters:dashboard' %}">
+            <button type="submit" class="btn btn-sm btn-outline-success text-nowrap"><i class="bi bi-patch-check"></i> Verify</button>
+          </form>
+        </div>
+      {% empty %}
+        <div class="list-group-item text-body-secondary">All caught up – nothing to verify.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <h2 class="h5 fw-bold mb-3">Animals in your shelters ({{ current_intakes|length }})</h2>
+    <ul class="list-group">
+      {% for intake in current_intakes %}
+        <li class="list-group-item">
+          <a href="{{ intake.report.get_absolute_url }}" class="fw-semibold">{{ intake.report.title }}</a>
+          <div class="small text-body-secondary">{{ intake.shelter }} · since {{ intake.received_at|date:"d M" }}</div>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-body-secondary">No animals registered.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

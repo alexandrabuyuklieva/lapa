@@ -1,0 +1,9 @@
+{% autoescape off %}Hi {{ recipient.first_name|default:recipient.username }},
+
+Here are the new reports from the last 24 hours in your cities:
+{% for report, url in items %}
+- [{{ report.get_kind_display }}] {{ report.title }} ({{ report.species }}, {{ report.city }})
+  {{ url }}
+{% endfor %}
+Change your alert settings: {{ settings_url }}
+{% endautoescape %}

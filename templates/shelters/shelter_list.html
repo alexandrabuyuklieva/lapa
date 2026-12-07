@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Shelters{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="fw-bold mb-1">Shelters</h1>
+    <p class="text-body-secondary mb-0">Partner shelters verify reports and register the animals they take in.</p>
+  </div>
+  {% if cities %}
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'shelters:list' %}" class="btn btn-sm {% if not current_city %}btn-primary{% else %}btn-outline-secondary{% endif %}">All cities</a>
+      {% for city in cities %}
+        <a href="?city={{ city.slug }}" class="btn btn-sm {% if current_city == city %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ city.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+<div class="row g-4">
+  {% for shelter in shelters %}
+    <div class="col-md-6 col-lg-4">
+      <article class="card h-100 shadow-sm border-0">
+        <div class="card-body">
+          <h2 class="h5 fw-bold"><a href="{{ shelter.get_absolute_url }}" class="stretched-link text-reset text-decoration-none"><i class="bi bi-house-heart text-primary"></i> {{ shelter.name }}</a></h2>
+          <p class="small text-body-secondary mb-2"><i class="bi bi-geo-alt"></i> {{ shelter.address }}, {{ shelter.city }}</p>
+          <p class="small mb-2"><i class="bi bi-telephone"></i> {{ shelter.phone }}</p>
+          <span class="badge text-bg-light border">{{ shelter.current_count }} animal{{ shelter.current_count|pluralize }} waiting</span>
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <div class="col-12">{% include "partials/empty_state.html" with title="No shelters registered yet" icon="bi-house-heart" %}</div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

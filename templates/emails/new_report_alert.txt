@@ -1,0 +1,14 @@
+{% autoescape off %}Hi {{ recipient.first_name|default:recipient.username }},
+
+A {{ report.species|lower }} was just reported as {{ report.get_kind_display|lower }} in {{ report.city }}.
+
+{{ report.title }} – {{ report.color }}{% if report.breed %}, {{ report.breed }}{% endif %}
+Last seen: {{ report.last_seen_at|date:"d M Y, H:i" }}{% if report.address_hint %}, {{ report.address_hint }}{% endif %}
+
+{{ report.description }}
+
+Have you seen this pet? Add a sighting here:
+{{ report_url }}
+
+Change your alert settings: {{ settings_url }}
+{% endautoescape %}

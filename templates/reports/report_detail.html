@@ -17,6 +17,10 @@
         <div class="mb-2">{% report_badges report %}</div>
         <h1 class="fw-bold">{{ report.title }}</h1>
       </div>
+      <div class="d-flex gap-2">
+      {% if not report.status == "archived" %}
+        <a href="{% url 'reports:poster' report.pk %}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Poster (PDF)</a>
+      {% endif %}
       {% if can_edit or can_delete %}
         <div class="dropdown">
           <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -35,6 +39,7 @@
           </ul>
         </div>
       {% endif %}
+      </div>
     </div>
     <p class="text-body-secondary">
       {{ report.species }}{% if report.breed %} · {{ report.breed }}{% endif %} · {{ report.color }} · {{ report.get_sex_display }} · {{ report.get_size_display }}
@@ -77,8 +82,24 @@
           <dt class="col-5">Where</dt><dd class="col-7">{{ report.address_hint|default:"See the map" }}, {{ report.city }}</dd>
           <dt class="col-5">Reported by</dt><dd class="col-7"><a href="{{ report.owner.get_absolute_url }}">{{ report.owner.username }}</a></dd>
           {% if report.contact_phone %}<dt class="col-5">Contact</dt><dd class="col-7"><a href="tel:{{ report.contact_phone }}">{{ report.contact_phone }}</a></dd>{% endif %}
-          {% if report.is_verified %}<dt class="col-5">Verified by</dt><dd class="col-7">{{ report.verified_by.username|default:"a shelter" }}</dd>{% endif %}
+          {% if report.is_verified %}<dt class="col-5">Verified by</dt><dd class="col-7"><i class="bi bi-patch-check-fill text-success"></i> {{ report.verified_by.username|default:"a shelter" }}</dd>{% endif %}
         </dl>
+        {% if can_verify or managed_shelters %}
+          <hr>
+          <div class="d-flex flex-wrap gap-2">
+            {% if can_verify %}
+              <form method="post" action="{% url 'shelters:verify' report.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-patch-check"></i> Verify report</button>
+              </form>
+            {% endif %}
+            {% if report.is_active %}
+              {% for shelter in managed_shelters %}
+                <a href="{% url 'shelters:intake_create' shelter.slug %}?report={{ report.pk }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-house-add"></i> Take in at {{ shelter.name }}</a>
+              {% endfor %}
+            {% endif %}
+          </div>
+        {% endif %}
       </div>
     </div>
 
@@ -88,7 +109,7 @@
     {% if intakes %}
       <div class="alert alert-info">
         <i class="bi bi-house-heart"></i> This animal is at
-        {% for intake in intakes %}<strong>{{ intake.shelter.name }}</strong> ({{ intake.shelter.phone }}){% if not forloop.last %}, {% endif %}{% endfor %}.
+        {% for intake in intakes %}<a href="{{ intake.shelter.get_absolute_url }}" class="fw-bold">{{ intake.shelter.name }}</a> ({{ intake.shelter.phone }}){% if not forloop.last %}, {% endif %}{% endfor %}.
       </div>
     {% endif %}
 

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit intake{% else %}Register intake{% endif %} · {{ shelter.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10 col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">{% if object %}Edit intake{% else %}Register an animal{% endif %}</h1>
+        <p class="text-body-secondary mb-4">{{ shelter.name }}, {{ shelter.city }}</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">{% if object %}Save changes{% else %}Register{% endif %}</button>
+            <a href="{{ shelter.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

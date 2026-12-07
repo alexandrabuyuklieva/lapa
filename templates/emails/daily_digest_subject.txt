@@ -1,0 +1,2 @@
+{% autoescape off %}{{ items|length }} new pet report{{ items|length|pluralize }} near you – {{ date|date:"d M" }}
+{% endautoescape %}

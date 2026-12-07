@@ -1,0 +1,12 @@
+{% autoescape off %}Hi {{ recipient.first_name|default:recipient.username }},
+
+{{ sighting.reporter.username }} has just seen {{ report.title }}!
+
+When: {{ sighting.seen_at|date:"d M Y, H:i" }}
+Note: {{ sighting.note }}
+
+See the sighting on the map:
+{{ sighting_url }}
+
+Change your alert settings: {{ settings_url }}
+{% endautoescape %}

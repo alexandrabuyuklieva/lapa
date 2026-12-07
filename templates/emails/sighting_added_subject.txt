@@ -1,0 +1,2 @@
+{% autoescape off %}New sighting of {{ report.title }}
+{% endautoescape %}

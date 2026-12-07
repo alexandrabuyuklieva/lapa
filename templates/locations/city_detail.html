@@ -41,7 +41,7 @@
     <h2 class="h5 fw-bold mb-3">Shelters</h2>
     <ul class="list-group">
       {% for shelter in shelters %}
-        <li class="list-group-item"><div class="fw-semibold">{{ shelter.name }}</div><div class="small text-body-secondary">{{ shelter.address }} · {{ shelter.phone }}</div></li>
+        <li class="list-group-item"><a href="{{ shelter.get_absolute_url }}" class="fw-semibold">{{ shelter.name }}</a><div class="small text-body-secondary">{{ shelter.address }} · {{ shelter.phone }}</div></li>
       {% empty %}
         <li class="list-group-item text-body-secondary small">No shelters registered yet.</li>
       {% endfor %}

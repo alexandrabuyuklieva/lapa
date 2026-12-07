@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load lapa_tags %}
+{% block title %}{{ shelter.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'shelters:list' %}">Shelters</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ shelter.name }}</li>
+</ol></nav>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h1 class="h3 fw-bold"><i class="bi bi-house-heart text-primary"></i> {{ shelter.name }}</h1>
+        {% if shelter.description %}<p>{{ shelter.description|linebreaksbr }}</p>{% endif %}
+        <dl class="small mb-0">
+          <dt>Address</dt><dd>{{ shelter.address }}, <a href="{{ shelter.city.get_absolute_url }}">{{ shelter.city }}</a></dd>
+          <dt>Phone</dt><dd><a href="tel:{{ shelter.phone }}">{{ shelter.phone }}</a></dd>
+          {% if shelter.email %}<dt>E-mail</dt><dd><a href="mailto:{{ shelter.email }}">{{ shelter.email }}</a></dd>{% endif %}
+          {% if shelter.website %}<dt>Website</dt><dd><a href="{{ shelter.website }}" target="_blank" rel="noopener nofollow">{{ shelter.website }}</a></dd>{% endif %}
+        </dl>
+        {% if can_edit or can_manage_intakes %}
+          <hr>
+          <div class="d-flex flex-wrap gap-2">
+            {% if can_manage_intakes %}<a href="{% url 'shelters:intake_create' shelter.slug %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Register intake</a>{% endif %}
+            {% if can_edit %}<a href="{% url 'shelters:update' shelter.slug %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit details</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <h2 class="h4 fw-bold mb-3">Animals at the shelter ({{ current_intakes|length }})</h2>
+    <div class="list-group mb-4">
+      {% for intake in current_intakes %}
+        {% include "shelters/_intake_row.html" %}
+      {% empty %}
+        <div class="list-group-item text-body-secondary">No animals registered right now.</div>
+      {% endfor %}
+    </div>
+    {% if released_intakes %}
+      <h2 class="h5 fw-bold mb-3">Recently released</h2>
+      <div class="list-group">
+        {% for intake in released_intakes %}{% include "shelters/_intake_row.html" %}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

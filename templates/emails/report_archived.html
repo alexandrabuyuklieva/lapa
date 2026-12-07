@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>Your report <strong>{{ report.title }}</strong> had no activity for a long time, so we have archived it. It no longer appears in the active list, but you can still open it.</p>
+{% include "emails/_button.html" with url=report_url label="Open the report" %}
+<p>If you are still looking, please create a new report – fresh reports reach more people.</p>
+{% endblock %}

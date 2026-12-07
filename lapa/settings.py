@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 from django.contrib.messages import constants as message_constants
 from dotenv import load_dotenv
 
@@ -60,6 +61,9 @@ LOCAL_APPS = [
     "reports.apps.ReportsConfig",
     "sightings.apps.SightingsConfig",
     "shelters.apps.SheltersConfig",
+    "notifications.apps.NotificationsConfig",
+    "stories.apps.StoriesConfig",
+    "api.apps.ApiConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -167,7 +171,33 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/minute", "user": "240/minute"},
 }
+
+CELERY_BROKER_URL = env("CELERY_BROKER_URL") or "memory://"
+CELERY_TASK_ALWAYS_EAGER = env_bool(
+    "CELERY_TASK_ALWAYS_EAGER", default=CELERY_BROKER_URL == "memory://"
+)
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_ACKS_LATE = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "daily-digest": {
+        "task": "notifications.tasks.send_daily_digest",
+        "schedule": crontab(hour=8, minute=0),
+    },
+    "archive-stale-reports": {
+        "task": "notifications.tasks.archive_stale_reports",
+        "schedule": crontab(hour=3, minute=30),
+    },
+}
+
+POSTER_FONT_DIR = BASE_DIR / "reports" / "fonts"
 
 REPORT_ARCHIVE_AFTER_DAYS = int(env("REPORT_ARCHIVE_AFTER_DAYS", "60"))
 

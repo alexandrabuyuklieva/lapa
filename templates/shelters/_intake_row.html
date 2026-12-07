@@ -1,0 +1,15 @@
+{% load lapa_tags %}
+<div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <a href="{{ intake.report.get_absolute_url }}" class="fw-semibold">{{ intake.report.title }}</a>
+    <span class="small text-body-secondary">· {{ intake.report.species }} · since {{ intake.received_at|date:"d M Y" }}</span>
+    {% if intake.released %}<span class="badge text-bg-secondary ms-1">released</span>{% endif %}
+    {% if intake.notes %}<div class="small">{{ intake.notes }}</div>{% endif %}
+  </div>
+  {% if can_manage_intakes %}
+    <div class="small text-nowrap">
+      <a href="{% url 'shelters:intake_update' intake.pk %}" class="me-2"><i class="bi bi-pencil"></i> Edit</a>
+      <a href="{% url 'shelters:intake_delete' intake.pk %}" class="text-danger"><i class="bi bi-trash"></i> Remove</a>
+    </div>
+  {% endif %}
+</div>

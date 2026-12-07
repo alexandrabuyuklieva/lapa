@@ -10,7 +10,7 @@ from django.utils import timezone
 from accounts.models import User
 from locations.models import City
 from reports.models import DistinctiveFeature, PetReport, Species
-from shelters.models import Shelter
+from shelters.models import Shelter, ShelterIntake
 from sightings.models import Sighting
 
 DEMO_PASSWORD = "LapaDemo123!"
@@ -22,7 +22,13 @@ PETS = [
     ("found", "", "Dog", "Mixed breed", "brown", "Found near the park, very calm, no collar. Looks well cared for."),
     ("lost", "Bobby", "Dog", "Jack Russell", "white and brown", "Small and energetic, limps on the back left leg."),
     ("found", "", "Cat", "", "ginger", "Young ginger cat sitting by the entrance of our block for two days."),
+    ("lost", "Luna", "Cat", "British Shorthair", "grey", "Slipped out of the door while we were moving house."),
 ]
+
+REUNION_STORY = (
+    "A neighbour saw Luna's poster at the bus stop and spotted her in the basement two days later. "
+    "Thank you, Lapa community!"
+)
 
 
 class Command(BaseCommand):
@@ -78,9 +84,26 @@ class Command(BaseCommand):
                     seen_at=report.last_seen_at + timedelta(hours=6 * (step + 1)),
                     note=f"Saw it near the bus stop (#{step + 1}).",
                 )
+        self._happy_endings(staff, shelter)
         self.stdout.write(self.style.SUCCESS(
             f"Demo data ready. Log in as demo_maria / demo_shelter / demo_moderator with '{DEMO_PASSWORD}'."
         ))
+
+    @staticmethod
+    def _happy_endings(staff: User, shelter: Shelter) -> None:
+        luna = PetReport.objects.filter(owner__username__startswith="demo_", pet_name="Luna").first()
+        if luna and luna.is_active:
+            luna.mark_reunited(REUNION_STORY)
+        found_dog = PetReport.objects.filter(
+            owner__username__startswith="demo_", kind=PetReport.Kind.FOUND, species__name="Dog"
+        ).first()
+        if found_dog:
+            found_dog.verify(staff)
+            ShelterIntake.objects.get_or_create(
+                shelter=shelter, report=found_dog,
+                defaults={"received_by": staff, "received_at": timezone.now() - timedelta(hours=5),
+                          "notes": "Healthy, no microchip."},
+            )
 
     @staticmethod
     def _user(username, first, last, city) -> User:

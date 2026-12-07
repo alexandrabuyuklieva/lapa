@@ -1,0 +1,2 @@
+{% autoescape off %}{% if report.kind == "lost" %}Lost{% else %}Found{% endif %} {{ report.species|lower }} in {{ report.city }}: {{ report.title }}
+{% endautoescape %}

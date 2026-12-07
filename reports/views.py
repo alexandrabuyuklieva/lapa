@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -16,6 +17,7 @@ from .forms import (
     ReunitedForm,
 )
 from .models import PetReport, ReportPhoto
+from .posters import build_poster
 
 
 class ReportListView(generic.ListView):
@@ -53,12 +55,28 @@ class ReportDetailView(generic.DetailView):
         context.update(
             sightings=sightings,
             map_markers=[report.as_marker()] + [s.as_marker() for s in sightings],
-            intakes=report.intakes.select_related("shelter"),
+            intakes=report.intakes.current().select_related("shelter"),
             is_owner=report.owner_id == user.pk,
             can_edit=report.can_be_edited_by(user),
             can_delete=report.can_be_deleted_by(user),
+            can_verify=not report.is_verified and user.has_perm("reports.verify_petreport"),
+            managed_shelters=(
+                user.shelters.exclude(intakes__report=report)
+                if user.has_perm("shelters.add_shelterintake")
+                else []
+            ),
         )
         return context
+
+
+class ReportPosterView(generic.DetailView):
+    def get_queryset(self):
+        return PetReport.objects.with_related().exclude(status=PetReport.Status.ARCHIVED)
+
+    def render_to_response(self, context, **response_kwargs):
+        response = HttpResponse(build_poster(self.object), content_type="application/pdf")
+        response["Content-Disposition"] = f'inline; filename="lapa-poster-{self.object.pk}.pdf"'
+        return response
 
 
 class ReportCreateView(LoginRequiredMixin, generic.CreateView):

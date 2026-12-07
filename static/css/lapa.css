@@ -100,3 +100,7 @@ body { background: var(--lapa-cream); }
 .photo-tile .photo-actions { position: absolute; top: .4rem; right: .4rem; }
 .sighting-thumb { width: 4rem; height: 4rem; object-fit: cover; border-radius: .5rem; }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--lapa-primary); --bs-nav-link-color: var(--lapa-primary-dark); }
+
+.story-img { height: 200px; width: 100%; object-fit: cover; }
+.story-card blockquote { border-left: 3px solid var(--lapa-primary); padding-left: .75rem; }
+.happy-banner { background: linear-gradient(135deg, #e6f4ea, #fdf3e7); }

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Statistics{% endblock %}
+{% block content %}
+<h1 class="fw-bold mb-1">Lapa in numbers</h1>
+<p class="text-body-secondary mb-4">Live statistics of the platform. Also available as JSON at <a href="{% url 'api:stats' %}"><code>{% url 'api:stats' %}</code></a>.</p>
+<div class="row g-3 mb-5 text-center">
+  <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-value">{{ stats.total|intcomma }}</div><div class="stat-label">reports</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-value text-success">{{ stats.reunited|intcomma }}</div><div class="stat-label">reunited</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-value">{% if stats.reunion_rate is not None %}{{ stats.reunion_rate }}%{% else %}–{% endif %}</div><div class="stat-label">of closed reports end happily</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-tile"><div class="stat-value">{% if stats.median_days_to_reunion is not None %}{{ stats.median_days_to_reunion }}{% else %}–{% endif %}</div><div class="stat-label">median days to reunion</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5 fw-bold">By city</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle bg-white">
+        <thead><tr><th>City</th><th class="text-end">Reports</th><th class="text-end">Active</th><th class="text-end">Reunited</th></tr></thead>
+        <tbody>
+          {% for row in stats.by_city %}
+            <tr><td><a href="{% url 'locations:city_detail' row.slug %}">{{ row.name }}</a></td><td class="text-end">{{ row.total }}</td><td class="text-end">{{ row.active }}</td><td class="text-end">{{ row.reunited }}</td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-body-secondary">No reports yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h5 fw-bold">By species</h2>
+    {% for row in stats.by_species %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small"><span><i class="bi {{ row.icon }}"></i> {{ row.name }}</span><span>{{ row.reunited }} / {{ row.total }} reunited</span></div>
+        <div class="progress" role="progressbar" aria-label="{{ row.name }} reunited" aria-valuenow="{{ row.reunited }}" aria-valuemin="0" aria-valuemax="{{ row.total }}">
+          <div class="progress-bar bg-success" style="width: {% widthratio row.reunited row.total 100 %}%"></div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-body-secondary">No reports yet.</p>
+    {% endfor %}
+    <h2 class="h5 fw-bold mt-4">Most helpful neighbours</h2>
+    <ol class="list-group list-group-numbered">
+      {% for helper in stats.top_helpers %}
+        <li class="list-group-item d-flex justify-content-between"><a href="{% url 'accounts:profile' helper.username %}" class="me-auto ms-2">{{ helper.username }}</a><span class="badge text-bg-light border">{{ helper.sighting_count }} sighting{{ helper.sighting_count|pluralize }}</span></li>
+      {% empty %}
+        <li class="list-group-item text-body-secondary">No sightings yet.</li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
+{% endblock %}

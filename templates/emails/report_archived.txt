@@ -1,0 +1,8 @@
+{% autoescape off %}Hi {{ recipient.first_name|default:recipient.username }},
+
+Your report "{{ report.title }}" had no activity for a long time, so we have archived it.
+It no longer appears in the active list, but you can still open it:
+{{ report_url }}
+
+If you are still looking, please create a new report – fresh reports reach more people.
+{% endautoescape %}

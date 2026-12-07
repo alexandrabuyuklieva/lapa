@@ -1,0 +1,10 @@
+{% extends "emails/base.html" %}
+{% block body %}
+<p>A <strong>{{ report.species|lower }}</strong> was just reported as <strong>{{ report.get_kind_display|lower }}</strong> in {{ report.city }}.</p>
+<h2 style="margin:16px 0 4px;font-size:20px;">{{ report.title }}</h2>
+<p style="margin:0;color:#6c757d;">{{ report.color }}{% if report.breed %} · {{ report.breed }}{% endif %} · {{ report.get_size_display }}</p>
+<p><strong>Last seen:</strong> {{ report.last_seen_at|date:"d M Y, H:i" }}{% if report.address_hint %}, {{ report.address_hint }}{% endif %}</p>
+<p>{{ report.description|truncatewords:60|linebreaksbr }}</p>
+{% include "emails/_button.html" with url=report_url label="See the report and the map" %}
+<p>Every pair of eyes helps. If you spot this pet, add a sighting on the map – the owner gets notified instantly.</p>
+{% endblock %}

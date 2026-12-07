@@ -12,6 +12,8 @@
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item"><a class="nav-link {% active_nav '/reports/' %}" href="{% url 'reports:list' %}">Reports</a></li>
         <li class="nav-item"><a class="nav-link {% active_nav '/cities/' %}" href="{% url 'locations:city_list' %}">Cities</a></li>
+        <li class="nav-item"><a class="nav-link {% active_nav '/shelters/' %}" href="{% url 'shelters:list' %}">Shelters</a></li>
+        <li class="nav-item"><a class="nav-link {% active_nav '/stories/' %}" href="{% url 'stories:list' %}">Happy endings</a></li>
         <li class="nav-item"><a class="nav-link {% active_nav '/how-it-works/' %}" href="{% url 'core:about' %}">How it works</a></li>
       </ul>
       <ul class="navbar-nav align-items-lg-center gap-lg-2">
@@ -27,6 +29,9 @@
               <li><a class="dropdown-item" href="{{ user.get_absolute_url }}"><i class="bi bi-person me-2"></i>My profile</a></li>
               <li><a class="dropdown-item" href="{% url 'reports:mine' %}"><i class="bi bi-clipboard-heart me-2"></i>My reports</a></li>
               <li><a class="dropdown-item" href="{% url 'accounts:profile_edit' %}"><i class="bi bi-gear me-2"></i>Settings &amp; alerts</a></li>
+              {% if perms.reports.verify_petreport %}
+                <li><a class="dropdown-item" href="{% url 'shelters:dashboard' %}"><i class="bi bi-clipboard-check me-2"></i>Shelter dashboard</a></li>
+              {% endif %}
               {% if user.is_staff %}
                 <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock me-2"></i>Admin panel</a></li>
               {% endif %}

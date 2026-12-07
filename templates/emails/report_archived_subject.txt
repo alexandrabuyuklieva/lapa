@@ -1,0 +1,2 @@
+{% autoescape off %}Your report "{{ report.title }}" was archived
+{% endautoescape %}
